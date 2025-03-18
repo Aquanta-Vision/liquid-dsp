@@ -9,6 +9,37 @@ execute_process(COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/scripts/version.sh
 # project definition
 project(liquid VERSION ${LIQUID_VERSION} LANGUAGES C CXX)
 
+if(CMAKE_CROSSCOMPILING)
+  # Note: Compiler cannot perform these test because host machine cannot execute it
+
+  # For the C NEON test
+  set(C_HAS_NEON_1_EXITCODE 0 CACHE INTERNAL "Exit code for C NEON test run")
+  set(C_HAS_NEON_1_OUTPUT "" CACHE INTERNAL "Output for C NEON test run")
+
+  # For the C++ NEON test
+  set(CXX_HAS_NEON_1_EXITCODE 0 CACHE INTERNAL "Exit code for C++ NEON test run")
+  set(CXX_HAS_NEON_1_OUTPUT "" CACHE INTERNAL "Output for C++ NEON test run")
+
+  # For the C++ AVX512 test
+  set(CXX_HAS_AVX512_2_EXITCODE 0 CACHE INTERNAL "Exit code for C++ AVX512 test run")
+  set(CXX_HAS_AVX512_2_OUTPUT "" CACHE INTERNAL "Output for C++ AVX512 test run")
+  set(C_HAS_AVX512_2_EXITCODE 0 CACHE INTERNAL "Exit code for C AVX512 test run")
+  set(C_HAS_AVX512_2_OUTPUT "" CACHE INTERNAL "Output for C AVX512 test run")
+
+  # For the C++ AVX2 Test
+  set(CXX_HAS_AVX2_2_EXITCODE 0 CACHE INTERNAL "Exit code for C++ AVX2 test run")
+  set(CXX_HAS_AVX2_2_OUTPUT "" CACHE INTERNAL "Output for C++ AVX2 test run")
+  set(C_HAS_AVX2_2_EXITCODE 0 CACHE INTERNAL "Exit code for C AVX2 test run")
+  set(C_HAS_AVX2_2_OUTPUT "" CACHE INTERNAL "Output for C AVX2 test run")
+  
+  # Assume SSE4.1 is supported on your target; if not, adjust the exit code accordingly.
+  set(CXX_HAS_SSE4_1_EXITCODE 0 CACHE INTERNAL "Exit code for C++ SSE4.1 test run")
+  set(CXX_HAS_SSE4_1_OUTPUT "" CACHE INTERNAL "Output for C++ SSE4.1 test run")
+  set(C_HAS_SSE4_1_EXITCODE 0 CACHE INTERNAL "Exit code for C SSE4.1 test run")
+  set(C_HAS_SSE4_1_OUTPUT "" CACHE INTERNAL "Output for C SSE4.1 test run")
+
+endif()
+
 # ---------------------------------------- options ----------------------------------------
 
 option(BUILD_EXAMPLES   "Set to ON to build examples"           ON)
@@ -33,9 +64,12 @@ set(LIBNAME liquid)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(CMAKE_CXX_STANDARD 14 CACHE STRING "C++ version selection")  # or 11, 14, 17, 20
-set(CMAKE_CXX_STANDARD_REQUIRED ON)  # optional, ensure standard is supported
-#set(CMAKE_CXX_EXTENSIONS OFF)  # optional, keep compiler extensions off
+if (CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+  # Only set the C++ standard for the top-level project.
+  set(CMAKE_CXX_STANDARD 14 CACHE STRING "C++ version selection")  # Options: 11, 14, 17, 20
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)  # Ensure the compiler supports the requested standard
+  #set(CMAKE_CXX_EXTENSIONS OFF)  # Optionally disable compiler-specific extensions
+endif()
 
 include (CheckIncludeFile)
 include (CheckFunctionExists)
@@ -321,7 +355,7 @@ endif()
 # necessary to include this for the generated "config.h" header
 include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
-add_library(${LIBNAME} SHARED
+add_library(${LIBNAME}
     src/libliquid.c
     $<TARGET_OBJECTS:agc>
     $<TARGET_OBJECTS:audio>
@@ -377,7 +411,7 @@ endif(COVERAGE)
 
 target_link_libraries(${LIBNAME} c m)
 
-set_target_properties(${LIBNAME} PROPERTIES VERSION ${LIQUID_VERSION} SOVERSION 1)
+# set_target_properties(${LIBNAME} PROPERTIES VERSION ${LIQUID_VERSION} SOVERSION 1)
 
 # see: https://cmake.org/cmake/help/latest/command/install.html#examples
 # TODO: uninstall?
