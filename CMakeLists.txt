@@ -409,7 +409,11 @@ if(COVERAGE)
     target_link_options(${LIBNAME} PRIVATE -coverage)
 endif(COVERAGE)
 
-target_link_libraries(${LIBNAME} c m)
+if(WIN32)
+    target_link_libraries(${LIBNAME} m)
+else()
+    target_link_libraries(${LIBNAME} c m)
+endif()
 
 # set_target_properties(${LIBNAME} PROPERTIES VERSION ${LIQUID_VERSION} SOVERSION 1)
 

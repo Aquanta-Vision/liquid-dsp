@@ -10,6 +10,8 @@
 *.so
 *~
 build
+build-arm32
+build-arm64
 
 # ignore swap files for vim editing
 *.swp
@@ -35,7 +37,6 @@ xautotest
 autotest.json
 autotest/logs/*.bin
 autotest/logs/*.gnu
-readme.*
 liquid_linker_test
 
 # miscellany
